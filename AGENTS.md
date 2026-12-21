@@ -1,0 +1,14 @@
+# AGENTS.md — Reglas del Proyecto Portafolio Atlas
+
+Antes de proponer o editar código, lee `docs/ARCHITECTURE.md`.
+
+## Reglas no negociables
+1. **Stack fijo:** Node.js 24 LTS (`node:24-bookworm-slim`), Astro 7 (`^7.5.0`), `@astrojs/react` `^7.1.0`, `@astrojs/mdx` `^8.0.0`, React 19, Tailwind CSS 4 vía `@tailwindcss/vite` (nunca `@astrojs/tailwind`), TypeScript `^6.0.0` + `@astrojs/check` (no subir a TS 7.x), Zod 4 importado desde `'astro/zod'` (API v4: `z.url()`) y Anime.js v5 ESM (`animate`, `createTimeline`, `createScope`).
+2. **Cero datos ni textos hardcodeados:** Todo texto de UI (incluidos los de scripts y placeholders) va en `src/data/site.es.ts` o `src/data/timeline.es.ts`; todo proyecto o demo va en `src/content/projects/` o `src/content/labs/` en formato `.mdx`. Cada demo se importa dentro de su propio `.mdx` con su directiva `client:*` (no existe `componentKey` ni registro central).
+3. **Tokens estrictos:** Nunca escribas colores hexadecimales fuera de las variables `--raw-*` de `src/styles/tokens.css` (tampoco en `fill`/`stroke` de SVG). Usa únicamente clases semánticas de Tailwind (`bg-canvas`, `bg-surface`, `text-ink`, `text-muted`, `text-accent-ink`, etc.); la paleta por defecto está desactivada (`--color-*: initial`). Texto, enlaces y CTA usan `accent-ink` (CTA: `bg-accent-ink text-on-accent`); `accent` (`#C96442`) solo para bordes, iconos y trazos SVG. Contraste WCAG AA obligatorio.
+4. **Portada sin React:** `/`, `/proyectos`, `/proyectos/[slug]` y `404` usan solo componentes `.astro`, `<script>` nativos de Astro (con Anime.js v5 donde aplique) e iconos de `@lucide/astro`. React y `lucide-react` quedan restringidos exclusivamente a `/lab/[slug]`.
+5. **Cero emojis y cero 3D pesado:** Usa únicamente íconos SVG vectoriales y gráficos SVG ligeros (sin WebGL: prohibidos `three`, `ogl`, `@react-three/*`, también en ReactBits). Toda animación debe respetar `prefers-reduced-motion: reduce` (Anime.js dentro de `createScope` con la media query `reduceMotion`).
+6. **Verificación obligatoria en Docker:** Ejecuta `docker compose exec portfolio npx astro check` y `docker compose exec portfolio npm run build` antes de dar por completado cualquier cambio de código. Instala dependencias solo dentro del contenedor (`docker compose exec portfolio npm install ...`); nunca en el host.
+7. **Seguridad Git:** Trabaja siempre en una rama temática con uno de estos prefijos: `setup/`, `feat/`, `content/`, `fix/`, `refactor/`, `docs/`. Usa Conventional Commits. Nunca ejecutes `git push` ni hagas merge directo sobre `main` sin autorización explícita.
+8. **Trabajo por hitos:** Implementa un solo hito a la vez según la Sección 8 de `docs/ARCHITECTURE.md`.
+9. **Dominio placeholder:** `site` usa `https://carlos-carrasco.dev` como placeholder; debe actualizarse al dominio definitivo antes de cerrar el Hito 4.
