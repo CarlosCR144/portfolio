@@ -1,0 +1,40 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/data/site.es';
+import { getSortedLabs, type LabEntry } from '@/lib/collections';
+
+export async function getStaticPaths() {
+  const labs = await getSortedLabs();
+  return labs.map((lab) => ({
+    params: { slug: lab.id },
+    props: { lab },
+  }));
+}
+
+export interface Props {
+  lab: LabEntry;
+}
+
+const { lab } = Astro.props;
+const { Content } = await render(lab);
+---
+
+<BaseLayout title={lab.data.title} description={lab.data.description}>
+  <main class="mx-auto max-w-4xl px-6 py-12">
+    <p>
+      <a href="/lab" class="text-sm text-accent-ink underline">
+        {site.cta.backToLab}
+      </a>
+    </p>
+    <p class="mt-6 font-mono text-xs uppercase tracking-wider text-muted">
+      {lab.data.code} · {site.labels.library[lab.data.library]}
+    </p>
+    <h1 class="mt-1 font-display text-4xl text-ink">{lab.data.title}</h1>
+    <p class="mt-2 text-muted">{lab.data.description}</p>
+
+    <div class="mt-8">
+      <Content />
+    </div>
+  </main>
+</BaseLayout>

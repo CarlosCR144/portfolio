@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/data/site.es';
+import { getSortedProjects } from '@/lib/collections';
+
+const projects = await getSortedProjects();
+---
+
+<BaseLayout
+  title={site.pages.projects.title}
+  description={site.pages.projects.description}
+>
+  <main class="mx-auto max-w-4xl px-6 py-12">
+    <p>
+      <a href="/" class="text-sm text-accent-ink underline">
+        {site.cta.backHome}
+      </a>
+    </p>
+    <h1 class="mt-4 font-display text-4xl text-ink">
+      {site.pages.projects.heading}
+    </h1>
+    <p class="mt-2 text-muted">{site.pages.projects.intro}</p>
+
+    {
+      projects.length === 0 ? (
+        <p class="mt-8 text-muted">{site.pages.projects.empty}</p>
+      ) : (
+        <ul class="mt-8 space-y-6">
+          {projects.map((project) => (
+            <li class="border-b border-border-subtle pb-6">
+              <p class="font-mono text-xs text-muted">
+                {project.data.code} · {site.labels.category[project.data.category]} ·{' '}
+                {site.labels.status[project.data.status]}
+              </p>
+              <h2 class="mt-1 font-display text-2xl text-ink">
+                <a href={`/proyectos/${project.id}`} class="hover:text-accent-ink">
+                  {project.data.title}
+                </a>
+              </h2>
+              <p class="mt-1 text-sm text-muted">{project.data.summary}</p>
+              <p class="mt-2 font-mono text-xs text-muted">
+                {project.data.stack.join(' · ')}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+</BaseLayout>

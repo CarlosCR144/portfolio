@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/data/site.es';
+---
+
+<BaseLayout
+  title={site.pages.notFound.title}
+  description={site.pages.notFound.description}
+>
+  <main class="mx-auto max-w-2xl px-6 py-24 text-center">
+    <p class="font-mono text-sm text-muted">{site.pages.notFound.code}</p>
+    <h1 class="mt-2 font-display text-4xl text-ink">
+      {site.pages.notFound.heading}
+    </h1>
+    <p class="mt-3 text-muted">{site.pages.notFound.message}</p>
+    <p class="mt-8">
+      <a
+        href="/"
+        class="inline-block rounded-sm bg-accent-ink px-4 py-2 text-sm text-on-accent hover:bg-accent-ink-hover"
+      >
+        {site.cta.backHome}
+      </a>
+    </p>
+  </main>
+</BaseLayout>
