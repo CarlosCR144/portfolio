@@ -1,0 +1,13 @@
+---
+code: LAB-01
+title: Landing interactiva con Anime.js v5
+description: Trazado vectorial SVG y parallax suave controlado por scroll.
+library: AnimeJS
+focus: Animación SVG y scroll
+order: 1
+date: 2026-12-24
+---
+import { site } from '@/data/site.es';
+import LabPlaceholder from '@/components/labs/LabPlaceholder.tsx';
+
+<LabPlaceholder client:visible code={frontmatter.code} {...site.labPlaceholder} />
