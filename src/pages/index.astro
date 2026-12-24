@@ -125,7 +125,7 @@ const labs = await getSortedLabs();
             <li class="border-b border-border-subtle pb-4">
               <p class="font-mono text-xs text-muted">
                 {site.labels.timelineKind[node.kind]} · {node.start}
-                {node.end
+                {'end' in node && node.end
                   ? ` ${site.labels.dateRangeSeparator} ${node.end}`
                   : ''}
               </p>
