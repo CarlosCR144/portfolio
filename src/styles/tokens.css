@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  /* Superficies (Arena Clara) */
+  --raw-bg-primary: #F4F1EA;
+  --raw-bg-secondary: #EAE4D8;
+  --raw-bg-elevated: #FAF8F3;
+
+  /* Tinta y trazos */
+  --raw-ink-primary: #1F1D1A;
+  --raw-ink-secondary: #6B655C;
+  --raw-on-accent: #FFFFFF;
+  --raw-line-subtle: rgba(31, 29, 26, 0.14);
+  --raw-line-strong: rgba(31, 29, 26, 0.32);
+
+  /* Acento */
+  --raw-accent: #C96442;
+  --raw-accent-soft: rgba(201, 100, 66, 0.12);
+  --raw-accent-ink: #9E4A2D;
+  --raw-accent-ink-hover: #85391F;
+}
+
+@theme inline {
+  --color-*: initial;
+
+  --color-canvas: var(--raw-bg-primary);
+  --color-surface: var(--raw-bg-secondary);
+  --color-elevated: var(--raw-bg-elevated);
+  --color-ink: var(--raw-ink-primary);
+  --color-muted: var(--raw-ink-secondary);
+  --color-on-accent: var(--raw-on-accent);
+  --color-border-subtle: var(--raw-line-subtle);
+  --color-border-strong: var(--raw-line-strong);
+  --color-accent: var(--raw-accent);
+  --color-accent-soft: var(--raw-accent-soft);
+  --color-accent-ink: var(--raw-accent-ink);
+  --color-accent-ink-hover: var(--raw-accent-ink-hover);
+
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}

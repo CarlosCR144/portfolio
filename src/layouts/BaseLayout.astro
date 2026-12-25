@@ -1,0 +1,39 @@
+---
+import { Font } from 'astro:assets';
+import { site } from '@/data/site.es';
+import '../styles/tokens.css';
+
+export interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const pageTitle =
+  title === site.meta.siteTitle
+    ? title
+    : `${title}${site.meta.titleSeparator}${site.meta.siteTitle}`;
+---
+
+<!doctype html>
+<html lang={site.meta.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={site.meta.ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-instrument-serif" preload />
+    <Font cssVariable="--font-inter" />
+    <Font cssVariable="--font-jetbrains-mono" />
+  </head>
+  <body class="bg-canvas text-ink font-sans antialiased">
+    <slot />
+  </body>
+</html>

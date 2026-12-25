@@ -61,7 +61,7 @@ Arquitectura en dos niveles para evitar referencias circulares:
 1. **Variables crudas `--raw-*`** en `:root`: único lugar del proyecto donde existen valores hexadecimales. El modo oscuro de v2 solo redefinirá estas variables.
 2. **Tokens semánticos** en `@theme inline`: generan las utilidades de Tailwind (`bg-canvas`, `text-ink`, `text-accent-ink`...). `--color-*: initial;` desactiva la paleta por defecto de Tailwind, de modo que `bg-red-500` o `text-white` no existen y no compilan a ningún estilo.
 
-Queda prohibido usar colores hexadecimales literales fuera de este archivo (incluidos los atributos `fill`/`stroke` de los SVG: usar `currentColor` o clases semánticas).
+Queda prohibido usar colores hexadecimales literales fuera de este archivo (incluidos los atributos `fill`/`stroke` de los SVG: usar `currentColor` o clases semánticas). **Única excepción documentada:** `public/favicon.svg` (al ser un recurso SVG externo no hereda variables CSS), autorizado a usar exclusivamente `#1F1D1A` en modo claro y `#F4F1EA` en `@media (prefers-color-scheme: dark)`, equivalentes a `--raw-ink-primary` y `--raw-bg-primary`.
 
 ```css
 @import "tailwindcss";
@@ -223,6 +223,12 @@ export default defineConfig({
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import {
+  LAB_LIBRARIES,
+  PLANET_STYLES,
+  PROJECT_CATEGORIES,
+  PROJECT_STATUSES,
+} from './lib/taxonomy';
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/projects' }),
@@ -232,11 +238,11 @@ const projects = defineCollection({
         code: z.string().regex(/^PRJ-\d{2}$/),
         title: z.string(),
         summary: z.string().max(160),
-        category: z.enum(['fullstack', 'frontend', 'mobile', 'cloud', 'academico']),
-        status: z.enum(['publicado', 'en-mejora', 'en-desarrollo', 'archivado']).default('publicado'),
+        category: z.enum(PROJECT_CATEGORIES),
+        status: z.enum(PROJECT_STATUSES).default('publicado'),
         featured: z.boolean().default(false),
         order: z.number().int().positive(),
-        planetStyle: z.enum(['ringed', 'moons', 'geometric', 'satellite']).default('geometric'),
+        planetStyle: z.enum(PLANET_STYLES).default('geometric'),
         date: z.coerce.date(),
         stack: z.array(z.string()).min(1),
         cover: image().optional(),
@@ -256,7 +262,7 @@ const labs = defineCollection({
     code: z.string().regex(/^LAB-\d{2}$/),
     title: z.string(),
     description: z.string().max(180),
-    library: z.enum(['AnimeJS', 'ReactBits', 'Parallax CSS', 'SVG/Canvas']),
+    library: z.enum(LAB_LIBRARIES),
     focus: z.string(),
     order: z.number().int().positive(),
     date: z.coerce.date(),
@@ -284,12 +290,13 @@ focus: Animación SVG y scroll
 order: 1
 date: 2026-12-21
 ---
+import { site } from '@/data/site.es';
 import LabPlaceholder from '@/components/labs/LabPlaceholder.tsx';
 
-<LabPlaceholder client:visible code="LAB-01" />
+<LabPlaceholder client:visible code={frontmatter.code} {...site.labPlaceholder} />
 ```
 
-En el Hito 1, ambos `.mdx` importan `LabPlaceholder.tsx` (cuyos textos vienen de `site.es.ts`). En el Hito 3, cada `.mdx` reemplaza el placeholder por su demo real.
+En el Hito 1, ambos `.mdx` importan `LabPlaceholder.tsx` y le pasan los textos de `site.labPlaceholder` como props desde el servidor (evitando importar el diccionario `site` completo dentro del componente React cliente). En el Hito 3, cada `.mdx` reemplaza el placeholder por su demo real.
 
 ### 5.4 TypeScript (`tsconfig.json`)
 
@@ -338,6 +345,9 @@ portfolio/
 │   ├── layouts/
 │   │   ├── BaseLayout.astro        # Head, SEO, <Font />, tokens.css
 │   │   └── CaseStudyLayout.astro   # Plantilla editorial para /proyectos/[slug]
+│   ├── lib/
+│   │   ├── taxonomy.ts             # Literales de enums y tipos compartidos (TS puro)
+│   │   └── collections.ts          # Helpers de consulta y ordenación de colecciones
 │   ├── pages/
 │   │   ├── index.astro
 │   │   ├── 404.astro
@@ -355,11 +365,16 @@ portfolio/
 ├── compose.yaml                    # Entorno de desarrollo Docker
 ├── Dockerfile.dev                  # Imagen Node 24 Bookworm Slim
 ├── .dockerignore
+├── .gitattributes                  # Normalización LF y *.pdf binary
 ├── .gitignore                      # node_modules, dist, .astro, .env*
 ├── package.json
 ├── package-lock.json
 └── tsconfig.json
 ```
+
+### 5.6 Módulos compartidos (`src/lib/`)
+- **`src/lib/taxonomy.ts`:** módulo TypeScript puro, sin dependencias de Astro. Exporta las tuplas `as const` (`PROJECT_STATUSES`, `PROJECT_CATEGORIES`, `PLANET_STYLES`, `LAB_LIBRARIES`) y sus tipos unión derivados (`ProjectStatus`, `ProjectCategory`, `PlanetStyle`, `LabLibrary`). Es la única fuente de verdad consumida por `src/content.config.ts`, `src/data/types.ts` y `src/data/site.es.ts`, evitando acoplar los diccionarios a `astro:content`.
+- **`src/lib/collections.ts`:** único módulo de `src/lib/` que importa `astro:content`. Exporta `getSortedProjects()`, `getFeaturedProjects()` y `getSortedLabs()`, ordenando por `order` ascendente y desempatando por `code` (`localeCompare`).
 
 ---
 

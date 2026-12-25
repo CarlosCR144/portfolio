@@ -1,0 +1,13 @@
+---
+code: LAB-02
+title: Landing interactiva con ReactBits
+description: Demo aislada de componentes ReactBits sin WebGL adaptados a los tokens del sistema.
+library: ReactBits
+focus: Componentes interactivos en isla React
+order: 2
+date: 2026-12-24
+---
+import { site } from '@/data/site.es';
+import LabPlaceholder from '@/components/labs/LabPlaceholder.tsx';
+
+<LabPlaceholder client:visible code={frontmatter.code} {...site.labPlaceholder} />
