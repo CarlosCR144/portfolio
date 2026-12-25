@@ -1,5 +1,7 @@
 ---
 import { render } from 'astro:content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Badge from '@/components/ui/Badge.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { site } from '@/data/site.es';
 import { getSortedLabs, type LabEntry } from '@/lib/collections';
@@ -20,21 +22,43 @@ const { lab } = Astro.props;
 const { Content } = await render(lab);
 ---
 
-<BaseLayout title={lab.data.title} description={lab.data.description}>
-  <main class="mx-auto max-w-4xl px-6 py-12">
-    <p>
-      <a href="/lab" class="text-sm text-accent-ink underline">
-        {site.cta.backToLab}
+<BaseLayout
+  title={lab.data.title}
+  description={lab.data.description}
+  chrome="minimal"
+>
+  <header class="sticky top-0 z-40 border-b border-border-subtle bg-elevated/95 backdrop-blur-sm">
+    <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <a
+        href="/lab"
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent-ink transition-colors hover:text-accent-ink-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+      >
+        <ArrowLeft class="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{site.cta.backToLab}</span>
       </a>
-    </p>
-    <p class="mt-6 font-mono text-xs uppercase tracking-wider text-muted">
-      {lab.data.code} · {site.labels.library[lab.data.library]}
-    </p>
-    <h1 class="mt-1 font-display text-4xl text-ink">{lab.data.title}</h1>
-    <p class="mt-2 text-muted">{lab.data.description}</p>
 
-    <div class="mt-8">
+      <div class="flex items-center gap-2">
+        <span class="font-mono text-xs text-ink">{lab.data.code}</span>
+        <Badge variant="accent">{site.labels.library[lab.data.library]}</Badge>
+        <span class="hidden sm:inline">
+          <Badge variant="category">{site.pages.lab.isolatedBadge}</Badge>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8 sm:px-6 lg:px-8">
+    <div class="border-b border-border-subtle pb-6">
+      <h1 class="font-display text-3xl text-ink sm:text-4xl">
+        {lab.data.title}
+      </h1>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
+        {lab.data.description}
+      </p>
+    </div>
+
+    <div class="mt-6 flex-1">
       <Content />
     </div>
-  </main>
+  </div>
 </BaseLayout>

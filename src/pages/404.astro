@@ -1,4 +1,6 @@
 ---
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Button from '@/components/ui/Button.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { site } from '@/data/site.es';
 ---
@@ -7,19 +9,82 @@ import { site } from '@/data/site.es';
   title={site.pages.notFound.title}
   description={site.pages.notFound.description}
 >
-  <main class="mx-auto max-w-2xl px-6 py-24 text-center">
-    <p class="font-mono text-sm text-muted">{site.pages.notFound.code}</p>
-    <h1 class="mt-2 font-display text-4xl text-ink">
-      {site.pages.notFound.heading}
-    </h1>
-    <p class="mt-3 text-muted">{site.pages.notFound.message}</p>
-    <p class="mt-8">
-      <a
-        href="/"
-        class="inline-block rounded-sm bg-accent-ink px-4 py-2 text-sm text-on-accent hover:bg-accent-ink-hover"
+  <div class="mx-auto flex w-full max-w-3xl flex-1 items-center px-4 py-16 sm:px-6 lg:px-8">
+    <section class="w-full rounded-md border border-border-subtle bg-elevated p-8 text-center sm:p-12">
+      <svg
+        width="88"
+        height="88"
+        viewBox="0 0 88 88"
+        fill="none"
+        aria-hidden="true"
+        class="mx-auto"
       >
-        {site.cta.backHome}
-      </a>
-    </p>
-  </main>
+        <line
+          x1="8"
+          y1="44"
+          x2="80"
+          y2="44"
+          class="stroke-border-subtle"
+          stroke-width="1"
+          stroke-dasharray="3 4"
+        />
+        <line
+          x1="44"
+          y1="8"
+          x2="44"
+          y2="80"
+          class="stroke-border-subtle"
+          stroke-width="1"
+          stroke-dasharray="3 4"
+        />
+        <circle
+          cx="44"
+          cy="44"
+          r="30"
+          class="stroke-border-strong"
+          stroke-width="1"
+          stroke-dasharray="5 5"
+        />
+        <ellipse
+          cx="44"
+          cy="44"
+          rx="34"
+          ry="13"
+          transform="rotate(-24 44 44)"
+          class="stroke-accent"
+          stroke-width="1.25"
+        />
+        <circle
+          cx="44"
+          cy="44"
+          r="5"
+          class="fill-canvas stroke-ink"
+          stroke-width="1.5"
+        />
+      </svg>
+
+      <p class="mt-5 font-mono text-xs uppercase tracking-widest text-muted">
+        {site.pages.notFound.coordinates}
+      </p>
+
+      <p class="mt-2 font-mono text-sm text-accent-ink">
+        {site.pages.notFound.code}
+      </p>
+
+      <h1 class="mt-2 font-display text-4xl text-ink sm:text-5xl">
+        {site.pages.notFound.heading}
+      </h1>
+
+      <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+        {site.pages.notFound.message}
+      </p>
+
+      <div class="mt-8">
+        <Button href="/" variant="primary" size="md">
+          <ArrowLeft class="size-4 shrink-0" aria-hidden="true" />
+          <span>{site.cta.backHome}</span>
+        </Button>
+      </div>
+    </section>
+  </div>
 </BaseLayout>

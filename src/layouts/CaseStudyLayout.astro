@@ -1,0 +1,222 @@
+---
+import { Image } from 'astro:assets';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import PlanetGlyph from '@/components/svg/PlanetGlyph.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/data/site.es';
+import type { ProjectEntry } from '@/lib/collections';
+import '../styles/prose.css';
+
+export interface Props {
+  project: ProjectEntry;
+  prevProject?: ProjectEntry;
+  nextProject?: ProjectEntry;
+}
+
+const { project, prevProject, nextProject } = Astro.props;
+
+const formattedDate = project.data.date.toLocaleDateString(
+  site.labels.dateLocale,
+  { year: 'numeric', month: 'long' },
+);
+---
+
+<BaseLayout title={project.data.title} description={project.data.summary}>
+  <article class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div>
+      <a
+        href="/proyectos"
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent-ink transition-colors hover:text-accent-ink-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+      >
+        <ArrowLeft class="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{site.cta.backToProjects}</span>
+      </a>
+    </div>
+
+    <header class="mt-6 rounded-md border border-border-subtle bg-elevated p-6 sm:p-8">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+        <div class="w-fit shrink-0 rounded-sm border border-border-subtle bg-canvas p-3">
+          <PlanetGlyph style={project.data.planetStyle} size={52} />
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-xs uppercase tracking-wider text-muted">
+              {project.data.code}
+            </span>
+            <Badge variant="status" status={project.data.status}>
+              {site.labels.status[project.data.status]}
+            </Badge>
+            <Badge variant="category">
+              {site.labels.category[project.data.category]}
+            </Badge>
+          </div>
+
+          <h1 class="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">
+            {project.data.title}
+          </h1>
+
+          <p class="mt-3 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+            {project.data.summary}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    {
+      project.data.cover && project.data.coverAlt && (
+        <figure class="mt-6 overflow-hidden rounded-md border border-border-subtle bg-elevated">
+          <Image
+            src={project.data.cover}
+            alt={project.data.coverAlt}
+            class="h-auto w-full object-cover"
+          />
+        </figure>
+      )
+    }
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
+      <aside class="lg:sticky lg:top-24 lg:col-span-4 lg:order-2">
+        <div class="overflow-hidden rounded-md border border-border-subtle bg-elevated">
+          <div class="border-b border-border-subtle bg-surface px-5 py-3 font-mono text-xs font-medium text-ink">
+            {site.caseStudy.metadataHeading}
+          </div>
+
+          <dl class="divide-y divide-border-subtle px-5 text-sm">
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                {site.labels.projectFields.code}
+              </dt>
+              <dd class="mt-1 font-mono text-xs text-ink">{project.data.code}</dd>
+            </div>
+
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                {site.labels.projectFields.status}
+              </dt>
+              <dd class="mt-1 text-ink">
+                {site.labels.status[project.data.status]}
+              </dd>
+            </div>
+
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                {site.labels.projectFields.category}
+              </dt>
+              <dd class="mt-1 text-ink">
+                {site.labels.category[project.data.category]}
+              </dd>
+            </div>
+
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                {site.labels.projectFields.date}
+              </dt>
+              <dd class="mt-1 text-ink">{formattedDate}</dd>
+            </div>
+
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                {site.labels.projectFields.stack}
+              </dt>
+              <dd class="mt-2">
+                <ul class="flex flex-wrap gap-1.5">
+                  {
+                    project.data.stack.map((tech) => (
+                      <li>
+                        <Badge variant="tech">{tech}</Badge>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </dd>
+            </div>
+          </dl>
+
+          {
+            (project.data.repoUrl || project.data.demoUrl) && (
+              <div class="flex flex-wrap gap-2.5 border-t border-border-subtle bg-surface/50 px-5 py-4">
+                {project.data.demoUrl && (
+                  <Button
+                    href={project.data.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="primary"
+                    size="sm"
+                  >
+                    <span>{site.labels.projectFields.demo}</span>
+                    <ArrowUpRight class="size-3.5 shrink-0" aria-hidden="true" />
+                  </Button>
+                )}
+
+                {project.data.repoUrl && (
+                  <Button
+                    href={project.data.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="secondary"
+                    size="sm"
+                  >
+                    <span>{site.labels.projectFields.repo}</span>
+                    <ArrowUpRight class="size-3.5 shrink-0" aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+            )
+          }
+        </div>
+      </aside>
+
+      <div class="rounded-md border border-border-subtle bg-elevated p-6 sm:p-8 lg:col-span-8 lg:order-1 lg:p-10">
+        <div class="prose-atlas">
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    {
+      (prevProject || nextProject) && (
+        <nav
+          aria-label={site.caseStudy.navigationAria}
+          class="mt-12 grid gap-4 border-t border-border-subtle pt-8 sm:grid-cols-2"
+        >
+          {prevProject ? (
+            <a
+              href={`/proyectos/${prevProject.id}`}
+              class="group rounded-md border border-border-subtle bg-elevated p-5 transition-colors hover:border-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+            >
+              <span class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-muted group-hover:text-accent-ink">
+                <ArrowLeft class="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{site.caseStudy.prevProject}</span>
+              </span>
+              <p class="mt-2 font-display text-2xl text-ink">
+                {prevProject.data.title}
+              </p>
+            </a>
+          ) : (
+            <div class="hidden sm:block" />
+          )}
+
+          {nextProject && (
+            <a
+              href={`/proyectos/${nextProject.id}`}
+              class="group rounded-md border border-border-subtle bg-elevated p-5 text-left transition-colors hover:border-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink sm:text-right"
+            >
+              <span class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-muted group-hover:text-accent-ink">
+                <span>{site.caseStudy.nextProject}</span>
+                <ArrowRight class="size-3.5 shrink-0" aria-hidden="true" />
+              </span>
+              <p class="mt-2 font-display text-2xl text-ink">
+                {nextProject.data.title}
+              </p>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

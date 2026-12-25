@@ -1,0 +1,117 @@
+.prose-atlas {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.prose-atlas > :first-child {
+  margin-top: 0;
+}
+
+.prose-atlas h2 {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.prose-atlas > h2:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.prose-atlas h3 {
+  margin-top: 1.75rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.prose-atlas p {
+  margin-top: 1rem;
+  color: var(--color-muted);
+}
+
+.prose-atlas ul,
+.prose-atlas ol {
+  margin-top: 1rem;
+  padding-left: 1.375rem;
+  color: var(--color-muted);
+}
+
+.prose-atlas ul {
+  list-style-type: disc;
+}
+
+.prose-atlas ol {
+  list-style-type: decimal;
+}
+
+.prose-atlas li + li {
+  margin-top: 0.4rem;
+}
+
+.prose-atlas li::marker {
+  color: var(--color-accent);
+}
+
+.prose-atlas strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.prose-atlas a {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-atlas a:hover {
+  color: var(--color-accent-ink-hover);
+}
+
+.prose-atlas code {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  padding: 0.125rem 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--color-ink);
+}
+
+.prose-atlas pre {
+  margin-top: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  padding: 1rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--color-ink);
+}
+
+.prose-atlas pre code {
+  border: 0;
+  background-color: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+.prose-atlas blockquote {
+  margin-top: 1.25rem;
+  border-left: 2px solid var(--color-accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background-color: var(--color-accent-soft);
+  padding: 0.75rem 1.125rem;
+  color: var(--color-ink);
+}
