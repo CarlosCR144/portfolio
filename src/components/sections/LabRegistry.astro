@@ -1,0 +1,113 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Badge from '@/components/ui/Badge.astro';
+import { site } from '@/data/site.es';
+import type { LabEntry } from '@/lib/collections';
+
+export interface Props {
+  labs: readonly LabEntry[];
+  standalone?: boolean;
+}
+
+const { labs, standalone = false } = Astro.props;
+---
+
+<section
+  id={standalone ? undefined : site.sections.lab.id}
+  class={standalone
+    ? ''
+    : 'scroll-mt-20 border-t border-border-subtle py-14 sm:py-18'}
+>
+  {
+    !standalone && (
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs uppercase tracking-wider text-muted">
+          {site.sections.lab.subtitle}
+        </p>
+        <h2 class="mt-2 font-display text-3xl text-ink sm:text-4xl">
+          {site.sections.lab.title}
+        </h2>
+        <p class="mt-3 text-base text-muted">{site.sections.lab.intro}</p>
+      </div>
+    )
+  }
+
+  <div class={`${standalone ? '' : 'mt-8'} overflow-hidden rounded-md border border-border-subtle bg-elevated`}>
+    <!-- Cabecera de tabla solo en escritorio -->
+    <div class="hidden border-b border-border-subtle bg-surface px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-muted md:grid md:grid-cols-12 md:gap-4">
+      <span class="col-span-2">{site.labels.labFields.code}</span>
+      <span class="col-span-5">{site.labels.labFields.experiment}</span>
+      <span class="col-span-2">{site.labels.labFields.library}</span>
+      <span class="col-span-2">{site.labels.labFields.focus}</span>
+      <span class="col-span-1 text-right">{site.labels.labFields.action}</span>
+    </div>
+
+    <ul class="divide-y divide-border-subtle">
+      {
+        labs.map((lab) => (
+          <li class="px-5 py-4 transition-colors hover:bg-surface/60 md:grid md:grid-cols-12 md:items-center md:gap-4">
+            <div class="flex items-center justify-between gap-2 md:col-span-2">
+              <span class="font-mono text-xs font-medium text-ink">
+                {lab.data.code}
+              </span>
+              <span class="md:hidden">
+                <Badge variant="accent">
+                  {site.labels.library[lab.data.library]}
+                </Badge>
+              </span>
+            </div>
+
+            <div class="mt-2 md:col-span-5 md:mt-0">
+              <h3 class="font-display text-xl text-ink sm:text-2xl">
+                <a
+                  href={`/lab/${lab.id}`}
+                  class="transition-colors hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+                >
+                  {lab.data.title}
+                </a>
+              </h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                {lab.data.description}
+              </p>
+            </div>
+
+            <div class="hidden md:col-span-2 md:block">
+              <Badge variant="accent">
+                {site.labels.library[lab.data.library]}
+              </Badge>
+            </div>
+
+            <div class="mt-2 font-mono text-xs text-muted md:col-span-2 md:mt-0">
+              {lab.data.focus}
+            </div>
+
+            <div class="mt-3 md:col-span-1 md:mt-0 md:text-right">
+              <a
+                href={`/lab/${lab.id}`}
+                aria-label={`${site.cta.viewLab}: ${lab.data.title}`}
+                class="inline-flex items-center gap-1 font-mono text-xs text-accent-ink underline underline-offset-4 transition-colors hover:text-accent-ink-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+              >
+                <span class="md:sr-only">{site.cta.viewLab}</span>
+                <ArrowUpRight class="size-4 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  {
+    !standalone && (
+      <div class="mt-6 flex justify-end">
+        <a
+          href="/lab"
+          class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-ink underline underline-offset-4 transition-colors hover:text-accent-ink-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+        >
+          <span>{site.cta.viewAllLabs}</span>
+          <ArrowUpRight class="size-3.5 shrink-0" aria-hidden="true" />
+        </a>
+      </div>
+    )
+  }
+</section>

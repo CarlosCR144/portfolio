@@ -1,0 +1,47 @@
+---
+import Download from '@lucide/astro/icons/download';
+import Compass from '@lucide/astro/icons/compass';
+import Astrolabe from '@/components/svg/Astrolabe.astro';
+import Button from '@/components/ui/Button.astro';
+import { site } from '@/data/site.es';
+---
+
+<section class="py-10 sm:py-14 lg:py-20">
+  <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+    <div class="lg:col-span-7">
+      <div class="inline-flex items-center gap-2 rounded-sm border border-border-subtle bg-elevated px-3 py-1.5">
+        <Compass class="size-3.5 shrink-0 stroke-accent" aria-hidden="true" />
+        <p class="font-mono text-xs uppercase tracking-wider text-muted">
+          {site.sections.hero.eyebrow}
+        </p>
+      </div>
+
+      <h1 class="mt-5 font-display text-5xl leading-[1.06] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+        {site.sections.hero.title}
+      </h1>
+
+      <p class="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+        {site.sections.hero.description}
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3.5">
+        <Button href={site.cta.cvHref} download variant="primary" size="md">
+          <Download class="size-4 shrink-0" aria-hidden="true" />
+          <span>{site.cta.downloadCv}</span>
+        </Button>
+
+        <Button
+          href={`/#${site.sections.projects.id}`}
+          variant="secondary"
+          size="md"
+        >
+          <span>{site.cta.exploreProjects}</span>
+        </Button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5">
+      <Astrolabe copy={site.sections.hero.astrolabe} />
+    </div>
+  </div>
+</section>

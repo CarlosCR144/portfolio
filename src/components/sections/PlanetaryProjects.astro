@@ -1,0 +1,444 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import List from '@lucide/astro/icons/list';
+import Orbit from '@lucide/astro/icons/orbit';
+import PlanetGlyph from '@/components/svg/PlanetGlyph.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import { site } from '@/data/site.es';
+import type { ProjectEntry } from '@/lib/collections';
+
+export interface Props {
+  projects: readonly ProjectEntry[];
+}
+
+const { projects } = Astro.props;
+
+const stageWidth = 560;
+const stageHeight = 420;
+const centerX = stageWidth / 2;
+const centerY = stageHeight / 2;
+
+const baseAnglesDeg = [-52, 152, 34, -135, 92, -168];
+
+const orbitalNodes = projects.map((project, index) => {
+  const count = Math.max(projects.length, 1);
+  const step = count > 1 ? 92 / (count - 1) : 0;
+  const rx = Math.round(92 + index * step);
+  const ry = Math.round(rx * 0.66);
+  const angleDeg =
+    baseAnglesDeg[index % baseAnglesDeg.length] +
+    Math.floor(index / baseAnglesDeg.length) * 24;
+  const rad = (angleDeg * Math.PI) / 180;
+  const x = centerX + rx * Math.cos(rad);
+  const y = centerY + ry * Math.sin(rad);
+
+  return {
+    project,
+    index,
+    rx,
+    ry,
+    x: x.toFixed(2),
+    y: y.toFixed(2),
+    leftPct: ((x / stageWidth) * 100).toFixed(2),
+    topPct: ((y / stageHeight) * 100).toFixed(2),
+  };
+});
+---
+
+<section
+  id={site.sections.projects.id}
+  data-planetary-section
+  data-view="map"
+  class="scroll-mt-20 border-t border-border-subtle py-14 sm:py-18"
+>
+  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div class="max-w-2xl">
+      <p class="font-mono text-xs uppercase tracking-wider text-muted">
+        {site.sections.projects.subtitle}
+      </p>
+      <h2 class="mt-2 font-display text-3xl text-ink sm:text-4xl">
+        {site.sections.projects.title}
+      </h2>
+      <p class="mt-3 text-base text-muted">{site.sections.projects.intro}</p>
+    </div>
+
+    <div
+      role="group"
+      aria-label={site.sections.projects.viewSwitcherAria}
+      data-view-switcher
+      class="hidden shrink-0 rounded-sm border border-border-strong bg-elevated p-1 md:inline-flex"
+    >
+      <button
+        type="button"
+        data-set-view="map"
+        aria-pressed="true"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-sm px-3 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+      >
+        <Orbit class="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{site.sections.projects.mapViewLabel}</span>
+      </button>
+      <button
+        type="button"
+        data-set-view="list"
+        aria-pressed="false"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-sm px-3 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+      >
+        <List class="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{site.sections.projects.listViewLabel}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Vista Mapa: Carta Orbital SVG + Paneles pre-renderizados (solo md+ con JS) -->
+  <div
+    data-planetary-map
+    class="mt-8 grid-cols-1 gap-6 lg:grid-cols-12"
+  >
+    <div class="overflow-hidden rounded-md border border-border-subtle bg-elevated p-4 lg:col-span-7 lg:p-6">
+      <div class="relative aspect-[4/3] w-full select-none">
+        <svg
+          viewBox={`0 0 ${stageWidth} ${stageHeight}`}
+          role="img"
+          aria-label={site.sections.projects.mapAriaLabel}
+          class="h-full w-full"
+        >
+          <!-- Ejes de referencia -->
+          <line
+            x1="24"
+            y1={centerY}
+            x2={stageWidth - 24}
+            y2={centerY}
+            class="stroke-border-subtle"
+            stroke-width="1"
+            stroke-dasharray="3 4"
+          />
+          <line
+            x1={centerX}
+            y1="20"
+            x2={centerX}
+            y2={stageHeight - 20}
+            class="stroke-border-subtle"
+            stroke-width="1"
+            stroke-dasharray="3 4"
+          />
+
+          <!-- Órbitas y vectores radiales -->
+          {
+            orbitalNodes.map((node) => (
+              <g>
+                <ellipse
+                  cx={centerX}
+                  cy={centerY}
+                  rx={node.rx}
+                  ry={node.ry}
+                  fill="none"
+                  class="stroke-border-strong"
+                  stroke-width="1"
+                  stroke-dasharray={node.index % 2 === 0 ? undefined : '4 4'}
+                />
+                <line
+                  x1={centerX}
+                  y1={centerY}
+                  x2={node.x}
+                  y2={node.y}
+                  class="stroke-border-subtle"
+                  stroke-width="1"
+                />
+              </g>
+            ))
+          }
+
+          <!-- Núcleo central del sistema -->
+          <circle
+            cx={centerX}
+            cy={centerY}
+            r="16"
+            class="fill-canvas stroke-ink"
+            stroke-width="1.25"
+          />
+          <circle cx={centerX} cy={centerY} r="4.5" class="fill-accent" />
+          <text
+            x={centerX}
+            y={centerY + 29}
+            text-anchor="middle"
+            class="fill-muted font-mono text-[9px] tracking-widest"
+          >
+            {site.sections.projects.originLabel}
+          </text>
+        </svg>
+
+        <!-- Nodos planetarios interactivos -->
+        {
+          orbitalNodes.map(({ project, index, leftPct, topPct }) => (
+            <button
+              type="button"
+              data-planet-trigger={project.id}
+              data-active={index === 0 ? 'true' : 'false'}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              aria-controls={`planet-panel-${project.id}`}
+              aria-label={`${site.sections.projects.selectPlanetAriaPrefix} ${project.data.title}`}
+              style={`left: ${leftPct}%; top: ${topPct}%;`}
+              class="planet-node group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+            >
+              <span class="planet-halo mx-auto flex size-14 items-center justify-center rounded-full border border-border-strong bg-canvas transition-colors duration-150 group-hover:border-accent">
+                <PlanetGlyph style={project.data.planetStyle} size={44} />
+              </span>
+              <span class="mt-1.5 inline-block whitespace-nowrap rounded-sm border border-border-strong bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink transition-colors group-hover:border-accent-ink group-hover:text-accent-ink">
+                {project.data.code} · {project.data.title}
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Panel lateral acoplado con fichas pre-renderizadas en Astro -->
+    <div class="flex flex-col rounded-md border border-border-subtle bg-elevated lg:col-span-5">
+      {
+        orbitalNodes.map(({ project, index }) => (
+          <article
+            id={`planet-panel-${project.id}`}
+            data-planet-panel={project.id}
+            hidden={index !== 0}
+            class="flex h-full flex-col justify-between p-6"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 border-b border-border-subtle pb-3 font-mono text-[11px] uppercase tracking-wider text-muted">
+                <span>{site.sections.projects.activePanelHeading}</span>
+                <span>
+                  {site.sections.projects.orbitPrefix} 0{index + 1}
+                </span>
+              </div>
+
+              <div class="mt-5 flex items-start gap-4">
+                <div class="shrink-0 rounded-sm border border-border-subtle bg-canvas p-2">
+                  <PlanetGlyph style={project.data.planetStyle} size={44} />
+                </div>
+                <div>
+                  <p class="font-mono text-xs text-muted">{project.data.code}</p>
+                  <h3 class="mt-0.5 font-display text-3xl text-ink">
+                    {project.data.title}
+                  </h3>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-2">
+                <Badge variant="status" status={project.data.status}>
+                  {site.labels.status[project.data.status]}
+                </Badge>
+                <Badge variant="category">
+                  {site.labels.category[project.data.category]}
+                </Badge>
+              </div>
+
+              <p class="mt-4 text-sm leading-relaxed text-muted">
+                {project.data.summary}
+              </p>
+
+              <div class="mt-5">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                  {site.labels.projectFields.stack}
+                </p>
+                <ul class="mt-2 flex flex-wrap gap-1.5">
+                  {project.data.stack.map((tech) => (
+                    <li>
+                      <Badge variant="tech">{tech}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4">
+              <Button href={`/proyectos/${project.id}`} variant="primary" size="sm">
+                <span>{site.cta.viewProject}</span>
+                <ArrowUpRight class="size-3.5 shrink-0" aria-hidden="true" />
+              </Button>
+
+              {project.data.repoUrl && (
+                <Button
+                  href={project.data.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="secondary"
+                  size="sm"
+                >
+                  <span>{site.labels.projectFields.repo}</span>
+                </Button>
+              )}
+
+              {project.data.demoUrl && (
+                <Button
+                  href={project.data.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="secondary"
+                  size="sm"
+                >
+                  <span>{site.labels.projectFields.demo}</span>
+                </Button>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Vista Lista: Por defecto sin JS, forzada en móvil, conmutable en desktop -->
+  <ul data-planetary-list class="mt-8 space-y-4">
+    {
+      projects.map((project) => (
+        <li class="rounded-md border border-border-subtle bg-elevated p-5 sm:p-6">
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div class="flex items-start gap-4">
+              <div class="shrink-0 rounded-sm border border-border-subtle bg-canvas p-2">
+                <PlanetGlyph style={project.data.planetStyle} size={44} />
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs text-muted">
+                    {project.data.code}
+                  </span>
+                  <Badge variant="status" status={project.data.status}>
+                    {site.labels.status[project.data.status]}
+                  </Badge>
+                  <Badge variant="category">
+                    {site.labels.category[project.data.category]}
+                  </Badge>
+                </div>
+
+                <h3 class="mt-2 font-display text-2xl text-ink sm:text-3xl">
+                  <a
+                    href={`/proyectos/${project.id}`}
+                    class="transition-colors hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+                  >
+                    {project.data.title}
+                  </a>
+                </h3>
+
+                <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+                  {project.data.summary}
+                </p>
+
+                <ul class="mt-3 flex flex-wrap gap-1.5">
+                  {project.data.stack.map((tech) => (
+                    <li>
+                      <Badge variant="tech">{tech}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div class="shrink-0 sm:self-center">
+              <Button href={`/proyectos/${project.id}`} variant="secondary" size="sm">
+                <span>{site.cta.viewProject}</span>
+                <ArrowUpRight class="size-3.5 shrink-0" aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="mt-6 flex justify-end">
+    <a
+      href="/proyectos"
+      class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-ink underline underline-offset-4 transition-colors hover:text-accent-ink-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+    >
+      <span>{site.cta.viewAllProjects}</span>
+      <ArrowUpRight class="size-3.5 shrink-0" aria-hidden="true" />
+    </a>
+  </div>
+</section>
+
+<style>
+  [data-planetary-map] {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    :global(html[data-js='true'])
+      [data-planetary-section][data-view='map']
+      [data-planetary-map] {
+      display: grid;
+    }
+
+    :global(html[data-js='true'])
+      [data-planetary-section][data-view='map']
+      [data-planetary-list] {
+      display: none;
+    }
+  }
+
+  :global(html:not([data-js='true'])) [data-view-switcher] {
+    display: none;
+  }
+
+  [data-set-view][aria-pressed='true'] {
+    background-color: var(--color-accent-ink);
+    color: var(--color-on-accent);
+  }
+
+  [data-set-view][aria-pressed='false'] {
+    color: var(--color-muted);
+  }
+
+  [data-set-view][aria-pressed='false']:hover {
+    color: var(--color-accent-ink);
+  }
+
+  .planet-node[data-active='true'] .planet-halo {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-planetary-section]');
+
+  if (section) {
+    const viewButtons =
+      section.querySelectorAll<HTMLButtonElement>('[data-set-view]');
+    const planetTriggers =
+      section.querySelectorAll<HTMLButtonElement>('[data-planet-trigger]');
+    const planetPanels =
+      section.querySelectorAll<HTMLElement>('[data-planet-panel]');
+
+    viewButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextView = btn.dataset.setView === 'list' ? 'list' : 'map';
+        section.dataset.view = nextView;
+        viewButtons.forEach((candidate) => {
+          candidate.setAttribute(
+            'aria-pressed',
+            String(candidate.dataset.setView === nextView),
+          );
+        });
+      });
+    });
+
+    const selectPlanet = (selectedId: string) => {
+      planetTriggers.forEach((trigger) => {
+        const isMatch = trigger.dataset.planetTrigger === selectedId;
+        trigger.dataset.active = String(isMatch);
+        trigger.setAttribute('aria-pressed', String(isMatch));
+      });
+
+      planetPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.planetPanel !== selectedId;
+      });
+    };
+
+    planetTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const id = trigger.dataset.planetTrigger;
+        if (id) selectPlanet(id);
+      });
+    });
+  }
+</script>

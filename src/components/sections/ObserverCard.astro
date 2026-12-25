@@ -1,0 +1,50 @@
+---
+import { site } from '@/data/site.es';
+---
+
+<section
+  id={site.sections.about.id}
+  class="scroll-mt-20 border-t border-border-subtle py-14 sm:py-18"
+>
+  <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+    <div class="lg:col-span-5">
+      <p class="font-mono text-xs uppercase tracking-wider text-muted">
+        {site.sections.about.subtitle}
+      </p>
+      <h2 class="mt-2 font-display text-3xl text-ink sm:text-4xl">
+        {site.sections.about.title}
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-muted">
+        {site.sections.about.summary}
+      </p>
+    </div>
+
+    <div class="lg:col-span-7">
+      <div class="overflow-hidden rounded-md border border-border-subtle bg-elevated">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-surface px-5 py-3">
+          <span class="font-mono text-xs font-medium text-ink">
+            {site.sections.about.sheetHeading}
+          </span>
+          <span class="font-mono text-[11px] tracking-wider text-muted">
+            {site.sections.about.sheetCode}
+          </span>
+        </div>
+
+        <dl class="divide-y divide-border-subtle">
+          {
+            site.sections.about.fields.map((field) => (
+              <div class="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-12 sm:items-baseline sm:gap-4">
+                <dt class="font-mono text-xs uppercase tracking-wider text-muted sm:col-span-4">
+                  {field.label}
+                </dt>
+                <dd class="font-mono text-xs leading-relaxed text-ink sm:col-span-8 sm:text-sm">
+                  {field.value}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
