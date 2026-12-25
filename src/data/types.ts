@@ -41,10 +41,43 @@ export interface LabPlaceholderCopy {
   readonly message: string;
 }
 
+export interface CopyEmailCopy {
+  readonly copyLabel: string;
+  readonly copiedLabel: string;
+  readonly errorLabel: string;
+  readonly mailtoLabel: string;
+}
+
 export interface SectionHeading {
   readonly id: string;
   readonly title: string;
   readonly subtitle: string;
+}
+
+export interface AstrolabeCopy {
+  readonly figureCode: string;
+  readonly caption: string;
+  readonly coordsDefault: string;
+  readonly ariaLabel: string;
+  readonly cardinals: {
+    readonly north: string;
+    readonly east: string;
+    readonly south: string;
+    readonly west: string;
+  };
+}
+
+export interface ProjectFiltersCopy {
+  readonly ariaLabel: string;
+  readonly categoryLabel: string;
+  readonly techLabel: string;
+  readonly allCategories: string;
+  readonly allTech: string;
+  readonly clearFilters: string;
+  readonly countPrefix: string;
+  readonly countMiddle: string;
+  readonly countSuffix: string;
+  readonly emptyFiltered: string;
 }
 
 export interface SiteDictionary {
@@ -55,14 +88,24 @@ export interface SiteDictionary {
     readonly description: string;
     readonly ogType: string;
   };
+  readonly a11y: {
+    readonly skipToContent: string;
+    readonly mainNavAria: string;
+    readonly mobileNavAria: string;
+    readonly openMenuAria: string;
+    readonly closeMenuAria: string;
+    readonly homeAria: string;
+  };
   readonly identity: {
     readonly name: string;
+    readonly monogram: string;
     readonly role: string;
     readonly tagline: string;
   };
   readonly nav: readonly NavItem[];
   readonly cta: {
     readonly downloadCv: string;
+    readonly downloadCvShort: string;
     readonly cvHref: string;
     readonly exploreProjects: string;
     readonly viewAllProjects: string;
@@ -72,45 +115,81 @@ export interface SiteDictionary {
     readonly backHome: string;
     readonly backToProjects: string;
     readonly backToLab: string;
+    readonly backToTop: string;
   };
   readonly contact: ContactChannels;
+  readonly copyEmail: CopyEmailCopy;
   readonly sections: {
     readonly hero: {
       readonly eyebrow: string;
       readonly title: string;
       readonly description: string;
+      readonly astrolabe: AstrolabeCopy;
     };
     readonly about: SectionHeading & {
+      readonly sheetCode: string;
+      readonly sheetHeading: string;
       readonly summary: string;
       readonly fields: readonly KeyValueField[];
     };
-    readonly projects: SectionHeading;
-    readonly timeline: SectionHeading;
-    readonly lab: SectionHeading;
-    readonly contact: SectionHeading;
+    readonly projects: SectionHeading & {
+      readonly intro: string;
+      readonly viewSwitcherAria: string;
+      readonly mapViewLabel: string;
+      readonly listViewLabel: string;
+      readonly mapAriaLabel: string;
+      readonly originLabel: string;
+      readonly orbitPrefix: string;
+      readonly activePanelHeading: string;
+      readonly selectPlanetAriaPrefix: string;
+    };
+    readonly timeline: SectionHeading & {
+      readonly intro: string;
+      readonly legendAria: string;
+      readonly chartCode: string;
+    };
+    readonly lab: SectionHeading & {
+      readonly intro: string;
+    };
+    readonly contact: SectionHeading & {
+      readonly intro: string;
+      readonly sheetCode: string;
+      readonly channelsHeading: string;
+    };
   };
   readonly pages: {
     readonly projects: {
       readonly title: string;
       readonly description: string;
+      readonly eyebrow: string;
       readonly heading: string;
       readonly intro: string;
       readonly empty: string;
+      readonly filters: ProjectFiltersCopy;
     };
     readonly lab: {
       readonly title: string;
       readonly description: string;
+      readonly eyebrow: string;
       readonly heading: string;
       readonly intro: string;
       readonly empty: string;
+      readonly isolatedBadge: string;
     };
     readonly notFound: {
       readonly title: string;
       readonly description: string;
       readonly code: string;
+      readonly coordinates: string;
       readonly heading: string;
       readonly message: string;
     };
+  };
+  readonly caseStudy: {
+    readonly metadataHeading: string;
+    readonly navigationAria: string;
+    readonly prevProject: string;
+    readonly nextProject: string;
   };
   readonly labels: {
     readonly status: Readonly<Record<ProjectStatus, string>>;
@@ -128,15 +207,18 @@ export interface SiteDictionary {
     };
     readonly labFields: {
       readonly code: string;
+      readonly experiment: string;
       readonly library: string;
       readonly focus: string;
       readonly date: string;
+      readonly action: string;
     };
     readonly dateLocale: string;
     readonly presentLabel: string;
     readonly dateRangeSeparator: string;
     readonly footer: {
       readonly copyright: string;
+      readonly colophon: string;
     };
   };
   readonly labPlaceholder: LabPlaceholderCopy;
