@@ -1,14 +1,17 @@
 ---
 import { Font } from 'astro:assets';
+import Navbar from '@/components/layout/Navbar.astro';
+import Footer from '@/components/layout/Footer.astro';
 import { site } from '@/data/site.es';
 import '../styles/tokens.css';
 
 export interface Props {
   title: string;
   description: string;
+  chrome?: 'default' | 'minimal';
 }
 
-const { title, description } = Astro.props;
+const { title, description, chrome = 'default' } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const pageTitle =
   title === site.meta.siteTitle
@@ -21,6 +24,9 @@ const pageTitle =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      document.documentElement.dataset.js = 'true';
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -33,7 +39,32 @@ const pageTitle =
     <Font cssVariable="--font-inter" />
     <Font cssVariable="--font-jetbrains-mono" />
   </head>
-  <body class="bg-canvas text-ink font-sans antialiased">
-    <slot />
+  <body class="flex min-h-dvh flex-col bg-canvas font-sans text-ink antialiased">
+    <a
+      href="#contenido-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-accent-ink focus:px-4 focus:py-2 focus:text-sm focus:text-on-accent"
+    >
+      {site.a11y.skipToContent}
+    </a>
+
+    {chrome === 'default' && <Navbar />}
+
+    <main id="contenido-principal" class="flex flex-1 flex-col">
+      <slot />
+    </main>
+
+    {chrome === 'default' && <Footer />}
   </body>
 </html>
+
+<style is:global>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>
