@@ -1,0 +1,94 @@
+---
+import Copy from '@lucide/astro/icons/copy';
+import Check from '@lucide/astro/icons/check';
+import Mail from '@lucide/astro/icons/mail';
+import type { CopyEmailCopy } from '@/data/types';
+
+export interface Props {
+  email: string;
+  emailLabel: string;
+  copy: CopyEmailCopy;
+}
+
+const { email, emailLabel, copy } = Astro.props;
+---
+
+<div class="rounded-md border border-border-subtle bg-elevated p-4 sm:p-5">
+  <p class="font-mono text-xs uppercase tracking-wider text-muted">
+    {emailLabel}
+  </p>
+  <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <p class="select-all break-all font-mono text-sm text-ink sm:text-base">
+      {email}
+    </p>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        data-copy-email={email}
+        data-label-copy={copy.copyLabel}
+        data-label-copied={copy.copiedLabel}
+        data-label-error={copy.errorLabel}
+        class="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-border-strong bg-canvas px-3 py-1.5 font-mono text-xs text-ink transition-colors duration-150 hover:border-accent-ink hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+      >
+        <Copy class="size-3.5 shrink-0 stroke-accent" data-icon-copy aria-hidden="true" />
+        <Check class="hidden size-3.5 shrink-0 stroke-accent" data-icon-check aria-hidden="true" />
+        <span data-copy-text>{copy.copyLabel}</span>
+      </button>
+      <a
+        href={`mailto:${email}`}
+        class="inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-surface px-3 py-1.5 font-mono text-xs text-ink transition-colors duration-150 hover:border-accent-ink hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+      >
+        <Mail class="size-3.5 shrink-0 stroke-accent" aria-hidden="true" />
+        <span>{copy.mailtoLabel}</span>
+      </a>
+    </div>
+  </div>
+  <span class="sr-only" aria-live="polite" data-copy-live></span>
+</div>
+
+<style>
+  :global(html:not([data-js='true'])) [data-copy-email] {
+    display: none;
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy-email]');
+
+  buttons.forEach((button) => {
+    let resetTimer: number | undefined;
+
+    button.addEventListener('click', async () => {
+      const email = button.dataset.copyEmail ?? '';
+      const labelCopy = button.dataset.labelCopy ?? '';
+      const labelCopied = button.dataset.labelCopied ?? '';
+      const labelError = button.dataset.labelError ?? '';
+
+      const textEl = button.querySelector<HTMLElement>('[data-copy-text]');
+      const iconCopy = button.querySelector<SVGElement>('[data-icon-copy]');
+      const iconCheck = button.querySelector<SVGElement>('[data-icon-check]');
+      const liveEl = button
+        .closest('div.rounded-md')
+        ?.querySelector<HTMLElement>('[data-copy-live]');
+
+      const setFeedback = (message: string, copied: boolean) => {
+        if (textEl) textEl.textContent = message;
+        if (liveEl) liveEl.textContent = message;
+        iconCopy?.classList.toggle('hidden', copied);
+        iconCheck?.classList.toggle('hidden', !copied);
+      };
+
+      try {
+        await navigator.clipboard.writeText(email);
+        setFeedback(labelCopied, true);
+      } catch {
+        setFeedback(labelError, false);
+      }
+
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        setFeedback(labelCopy, false);
+      }, 2400);
+    });
+  });
+</script>
