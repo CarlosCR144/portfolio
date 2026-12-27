@@ -1,0 +1,49 @@
+---
+import type { ProjectStatus } from '@/lib/taxonomy';
+
+export interface Props {
+  variant?: 'status' | 'category' | 'tech' | 'accent';
+  status?: ProjectStatus;
+  class?: string;
+}
+
+const { variant = 'tech', status, class: className = '' } = Astro.props;
+
+const baseClasses =
+  'inline-flex items-center gap-1.5 rounded-sm font-mono text-xs leading-none';
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  status: 'border border-border-strong bg-elevated px-2.5 py-1 text-ink',
+  category: 'border border-border-subtle bg-surface px-2.5 py-1 text-ink',
+  tech: 'border border-border-subtle bg-canvas px-2 py-1 text-muted',
+  accent: 'border border-border-strong bg-accent-soft px-2.5 py-1 text-accent-ink',
+};
+
+const classes = [baseClasses, variantClasses[variant], className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<span class={classes}>
+  {
+    variant === 'status' && (
+      <svg
+        width="8"
+        height="8"
+        viewBox="0 0 8 8"
+        fill="none"
+        aria-hidden="true"
+        class="shrink-0"
+      >
+        {status === 'publicado' ? (
+          <circle cx="4" cy="4" r="3" class="fill-accent" />
+        ) : status === 'archivado' ? (
+          <circle cx="4" cy="4" r="2.75" class="stroke-muted" stroke-width="1.25" />
+        ) : (
+          <circle cx="4" cy="4" r="2.75" class="stroke-accent" stroke-width="1.5" />
+        )}
+      </svg>
+    )
+  }
+  <slot />
+</span>

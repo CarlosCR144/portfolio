@@ -358,7 +358,8 @@ portfolio/
 │   │       ├── index.astro
 │   │       └── [slug].astro
 │   ├── styles/
-│   │   └── tokens.css              # Tailwind v4 + Design Tokens Arena Clara
+│   │   ├── tokens.css              # Tailwind v4 + Design Tokens Arena Clara
+│   │   └── prose.css               # Tipografía editorial (.prose-atlas) para casos de estudio MDX
 │   └── content.config.ts
 ├── AGENTS.md                       # Reglas operativas breves para Antigravity
 ├── astro.config.mjs

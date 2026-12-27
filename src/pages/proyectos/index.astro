@@ -1,50 +1,346 @@
 ---
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import SlidersHorizontal from '@lucide/astro/icons/sliders-horizontal';
+import PlanetGlyph from '@/components/svg/PlanetGlyph.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { site } from '@/data/site.es';
 import { getSortedProjects } from '@/lib/collections';
+import { PROJECT_CATEGORIES } from '@/lib/taxonomy';
 
 const projects = await getSortedProjects();
+const filtersCopy = site.pages.projects.filters;
+
+const presentCategories = PROJECT_CATEGORIES.filter((category) =>
+  projects.some((project) => project.data.category === category),
+);
+
+const presentTechs = [
+  ...new Set(projects.flatMap((project) => project.data.stack)),
+].sort((a, b) => a.localeCompare(b, site.labels.dateLocale));
 ---
 
 <BaseLayout
   title={site.pages.projects.title}
   description={site.pages.projects.description}
 >
-  <main class="mx-auto max-w-4xl px-6 py-12">
-    <p>
-      <a href="/" class="text-sm text-accent-ink underline">
-        {site.cta.backHome}
+  <div class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div>
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent-ink transition-colors hover:text-accent-ink-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+      >
+        <ArrowLeft class="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{site.cta.backHome}</span>
       </a>
-    </p>
-    <h1 class="mt-4 font-display text-4xl text-ink">
-      {site.pages.projects.heading}
-    </h1>
-    <p class="mt-2 text-muted">{site.pages.projects.intro}</p>
+    </div>
+
+    <header class="mt-6 max-w-3xl">
+      <p class="font-mono text-xs uppercase tracking-wider text-muted">
+        {site.pages.projects.eyebrow}
+      </p>
+      <h1 class="mt-2 font-display text-4xl text-ink sm:text-5xl">
+        {site.pages.projects.heading}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-muted">
+        {site.pages.projects.intro}
+      </p>
+    </header>
 
     {
       projects.length === 0 ? (
-        <p class="mt-8 text-muted">{site.pages.projects.empty}</p>
+        <p class="mt-10 rounded-md border border-border-subtle bg-elevated p-6 text-muted">
+          {site.pages.projects.empty}
+        </p>
       ) : (
-        <ul class="mt-8 space-y-6">
-          {projects.map((project) => (
-            <li class="border-b border-border-subtle pb-6">
-              <p class="font-mono text-xs text-muted">
-                {project.data.code} · {site.labels.category[project.data.category]} ·{' '}
-                {site.labels.status[project.data.status]}
+        <div data-projects-catalog>
+          <!-- Barra de filtros interactiva (oculta sin JS) -->
+          <section
+            aria-label={filtersCopy.ariaLabel}
+            data-project-filters
+            class="mt-8 rounded-md border border-border-subtle bg-elevated p-5"
+          >
+            <div class="space-y-4">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                <span class="inline-flex w-28 shrink-0 items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-muted">
+                  <SlidersHorizontal class="size-3.5 shrink-0 stroke-accent" aria-hidden="true" />
+                  <span>{filtersCopy.categoryLabel}</span>
+                </span>
+                <div role="group" aria-label={filtersCopy.categoryLabel} class="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    data-filter-category="all"
+                    aria-pressed="true"
+                    class="filter-pill cursor-pointer rounded-sm border border-border-strong px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+                  >
+                    {filtersCopy.allCategories}
+                  </button>
+                  {presentCategories.map((category) => (
+                    <button
+                      type="button"
+                      data-filter-category={category}
+                      aria-pressed="false"
+                      class="filter-pill cursor-pointer rounded-sm border border-border-subtle px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+                    >
+                      {site.labels.category[category]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2 border-t border-border-subtle pt-4 sm:flex-row sm:items-start sm:gap-4">
+                <span class="w-28 shrink-0 pt-1 font-mono text-xs uppercase tracking-wider text-muted">
+                  {filtersCopy.techLabel}
+                </span>
+                <div role="group" aria-label={filtersCopy.techLabel} class="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    data-filter-tech="all"
+                    aria-pressed="true"
+                    class="filter-pill cursor-pointer rounded-sm border border-border-strong px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+                  >
+                    {filtersCopy.allTech}
+                  </button>
+                  {presentTechs.map((tech) => (
+                    <button
+                      type="button"
+                      data-filter-tech={tech}
+                      aria-pressed="false"
+                      class="filter-pill cursor-pointer rounded-sm border border-border-subtle px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+                    >
+                      {tech}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3">
+              <p
+                aria-live="polite"
+                data-filter-count
+                data-prefix={filtersCopy.countPrefix}
+                data-middle={filtersCopy.countMiddle}
+                data-suffix={filtersCopy.countSuffix}
+                class="font-mono text-xs text-muted"
+              >
+                {`${filtersCopy.countPrefix} ${projects.length} ${filtersCopy.countMiddle} ${projects.length} ${filtersCopy.countSuffix}`}
               </p>
-              <h2 class="mt-1 font-display text-2xl text-ink">
-                <a href={`/proyectos/${project.id}`} class="hover:text-accent-ink">
-                  {project.data.title}
-                </a>
-              </h2>
-              <p class="mt-1 text-sm text-muted">{project.data.summary}</p>
-              <p class="mt-2 font-mono text-xs text-muted">
-                {project.data.stack.join(' · ')}
-              </p>
-            </li>
-          ))}
-        </ul>
+
+              <button
+                type="button"
+                data-filter-reset
+                hidden
+                class="inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs text-accent-ink underline underline-offset-4 transition-colors hover:text-accent-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+              >
+                <RotateCcw class="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{filtersCopy.clearFilters}</span>
+              </button>
+            </div>
+          </section>
+
+          <ul data-project-grid class="mt-8 space-y-4">
+            {projects.map((project) => (
+              <li
+                data-project-card
+                data-category={project.data.category}
+                data-stack={JSON.stringify(project.data.stack)}
+                class="rounded-md border border-border-subtle bg-elevated p-5 sm:p-6"
+              >
+                <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                  <div class="flex items-start gap-4">
+                    <div class="shrink-0 rounded-sm border border-border-subtle bg-canvas p-2">
+                      <PlanetGlyph style={project.data.planetStyle} size={44} />
+                    </div>
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-xs text-muted">
+                          {project.data.code}
+                        </span>
+                        <Badge variant="status" status={project.data.status}>
+                          {site.labels.status[project.data.status]}
+                        </Badge>
+                        <Badge variant="category">
+                          {site.labels.category[project.data.category]}
+                        </Badge>
+                      </div>
+
+                      <h2 class="mt-2 font-display text-2xl text-ink sm:text-3xl">
+                        <a
+                          href={`/proyectos/${project.id}`}
+                          class="transition-colors hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
+                        >
+                          {project.data.title}
+                        </a>
+                      </h2>
+
+                      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+                        {project.data.summary}
+                      </p>
+
+                      <ul class="mt-3 flex flex-wrap gap-1.5">
+                        {project.data.stack.map((tech) => (
+                          <li>
+                            <Badge variant="tech">{tech}</Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div class="flex shrink-0 flex-wrap items-center gap-2 sm:self-center">
+                    <Button
+                      href={`/proyectos/${project.id}`}
+                      variant="secondary"
+                      size="sm"
+                    >
+                      <span>{site.cta.viewProject}</span>
+                      <ArrowUpRight class="size-3.5 shrink-0" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div
+            data-filter-empty
+            hidden
+            class="mt-8 rounded-md border border-border-subtle bg-elevated p-8 text-center"
+          >
+            <p class="text-sm text-muted">{filtersCopy.emptyFiltered}</p>
+            <div class="mt-4">
+              <button
+                type="button"
+                data-filter-reset-empty
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-border-strong bg-canvas px-3 py-1.5 font-mono text-xs text-ink transition-colors hover:border-accent-ink hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+              >
+                <RotateCcw class="size-3.5 shrink-0 stroke-accent" aria-hidden="true" />
+                <span>{filtersCopy.clearFilters}</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )
     }
-  </main>
+  </div>
 </BaseLayout>
+
+<style>
+  :global(html:not([data-js='true'])) [data-project-filters] {
+    display: none;
+  }
+
+  .filter-pill[aria-pressed='true'] {
+    border-color: var(--color-accent-ink);
+    background-color: var(--color-accent-ink);
+    color: var(--color-on-accent);
+  }
+
+  .filter-pill[aria-pressed='false'] {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  .filter-pill[aria-pressed='false']:hover {
+    border-color: var(--color-accent-ink);
+    color: var(--color-accent-ink);
+  }
+</style>
+
+<script>
+  const catalog = document.querySelector<HTMLElement>('[data-projects-catalog]');
+
+  if (catalog) {
+    const categoryButtons = catalog.querySelectorAll<HTMLButtonElement>(
+      '[data-filter-category]',
+    );
+    const techButtons =
+      catalog.querySelectorAll<HTMLButtonElement>('[data-filter-tech]');
+    const cards = catalog.querySelectorAll<HTMLElement>('[data-project-card]');
+    const countEl = catalog.querySelector<HTMLElement>('[data-filter-count]');
+    const resetBtn =
+      catalog.querySelector<HTMLButtonElement>('[data-filter-reset]');
+    const emptyBox = catalog.querySelector<HTMLElement>('[data-filter-empty]');
+    const resetEmptyBtn = catalog.querySelector<HTMLButtonElement>(
+      '[data-filter-reset-empty]',
+    );
+
+    let activeCategory = 'all';
+    let activeTech = 'all';
+
+    const applyFilters = () => {
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const cardCategory = card.dataset.category ?? '';
+        let cardStack: string[] = [];
+        try {
+          cardStack = JSON.parse(card.dataset.stack ?? '[]') as string[];
+        } catch {
+          cardStack = [];
+        }
+
+        const matchesCategory =
+          activeCategory === 'all' || cardCategory === activeCategory;
+        const matchesTech =
+          activeTech === 'all' || cardStack.includes(activeTech);
+        const visible = matchesCategory && matchesTech;
+
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+
+      categoryButtons.forEach((btn) => {
+        btn.setAttribute(
+          'aria-pressed',
+          String(btn.dataset.filterCategory === activeCategory),
+        );
+      });
+
+      techButtons.forEach((btn) => {
+        btn.setAttribute(
+          'aria-pressed',
+          String(btn.dataset.filterTech === activeTech),
+        );
+      });
+
+      if (countEl) {
+        const prefix = countEl.dataset.prefix ?? '';
+        const middle = countEl.dataset.middle ?? '';
+        const suffix = countEl.dataset.suffix ?? '';
+        countEl.textContent = `${prefix} ${visibleCount} ${middle} ${cards.length} ${suffix}`;
+      }
+
+      const isFiltered = activeCategory !== 'all' || activeTech !== 'all';
+      if (resetBtn) resetBtn.hidden = !isFiltered;
+      if (emptyBox) emptyBox.hidden = visibleCount > 0;
+    };
+
+    categoryButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.filterCategory ?? 'all';
+        applyFilters();
+      });
+    });
+
+    techButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTech = btn.dataset.filterTech ?? 'all';
+        applyFilters();
+      });
+    });
+
+    const resetAll = () => {
+      activeCategory = 'all';
+      activeTech = 'all';
+      applyFilters();
+    };
+
+    resetBtn?.addEventListener('click', resetAll);
+    resetEmptyBtn?.addEventListener('click', resetAll);
+  }
+</script>

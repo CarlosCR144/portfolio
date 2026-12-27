@@ -1,0 +1,70 @@
+---
+export interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md';
+  download?: boolean | string;
+  target?: string;
+  rel?: string;
+  type?: 'button' | 'submit' | 'reset';
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  download,
+  target,
+  rel,
+  type = 'button',
+  ariaLabel,
+  class: className = '',
+} = Astro.props;
+
+const baseClasses =
+  'inline-flex items-center justify-center gap-2 rounded-sm font-sans font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink';
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  primary:
+    'border border-accent-ink bg-accent-ink text-on-accent hover:border-accent-ink-hover hover:bg-accent-ink-hover',
+  secondary:
+    'border border-border-strong bg-elevated text-ink hover:border-accent-ink hover:text-accent-ink',
+  ghost:
+    'border border-transparent bg-transparent text-ink hover:bg-surface hover:text-accent-ink',
+};
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  sm: 'px-3 py-1.5 text-xs',
+  md: 'px-4 py-2.5 text-sm',
+};
+
+const classes = [
+  baseClasses,
+  variantClasses[variant],
+  sizeClasses[size],
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      download={download}
+      target={target}
+      rel={rel}
+      aria-label={ariaLabel}
+      class={classes}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button type={type} aria-label={ariaLabel} class={classes}>
+      <slot />
+    </button>
+  )
+}
